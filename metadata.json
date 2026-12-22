@@ -1,0 +1,6 @@
+{
+  "name": "Ayan Medical Store",
+  "description": "Your Health, Our Priority — Online pharmacy catalog and direct WhatsApp ordering for Ayan Medical Store, Rohillan Wali Bypass, Pakistan.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

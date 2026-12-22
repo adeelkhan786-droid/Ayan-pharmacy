@@ -1,0 +1,317 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: deny everything by default.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        (request.auth.token.email_verified == true &&
+          request.auth.token.email == 'hamza5656561234@gmail.com') ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidMedicineCategory(cat) {
+      return cat in [
+        'Tablets',
+        'Capsules',
+        'Syrups',
+        'Injections',
+        'Vitamins',
+        'Supplements',
+        'First Aid',
+        'Personal Care'
+      ];
+    }
+
+    function isValidStockStatus(status) {
+      return status in ['In Stock', 'Low Stock', 'Out of Stock'];
+    }
+
+    function isValidCardTone(tone) {
+      return tone in ['blue', 'green', 'purple', 'pink'];
+    }
+
+    function isValidMedicine(data) {
+      return data.keys().hasAll([
+          'name',
+          'category',
+          'pricePkr',
+          'stockStatus',
+          'description',
+          'imageUrl',
+          'featured',
+          'cardTone',
+          'createdBy',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'name',
+          'category',
+          'country',
+          'pricePkr',
+          'stockStatus',
+          'description',
+          'imageUrl',
+          'featured',
+          'cardTone',
+          'createdBy',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 120 &&
+        data.category is string && isValidMedicineCategory(data.category) &&
+        (!('country' in data) || (data.country is string && data.country.size() >= 2 && data.country.size() <= 60)) &&
+        data.pricePkr is number && data.pricePkr >= 0 && data.pricePkr <= 1000000 &&
+        data.stockStatus is string && isValidStockStatus(data.stockStatus) &&
+        data.description is string && data.description.size() >= 4 && data.description.size() <= 500 &&
+        data.imageUrl is string && data.imageUrl.size() >= 5 && data.imageUrl.size() <= 500 &&
+        data.imageUrl.matches('^(/src/assets/images/|https://).+$') &&
+        data.featured is bool &&
+        data.cardTone is string && isValidCardTone(data.cardTone) &&
+        data.createdBy is string && isValidId(data.createdBy) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidUserProfile(data) {
+      return data.keys().hasAll([
+          'uid',
+          'fullName',
+          'email',
+          'phone',
+          'address',
+          'role',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid',
+          'fullName',
+          'email',
+          'phone',
+          'address',
+          'role',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.uid is string && isValidId(data.uid) &&
+        data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 100 &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+        data.phone is string && data.phone.size() <= 24 &&
+        data.address is string && data.address.size() <= 300 &&
+        data.role == 'customer' &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidOrderStatus(status) {
+      return status in ['WhatsApp Sent', 'Confirmed', 'Completed', 'Cancelled'];
+    }
+
+    function isValidOrder(data) {
+      return data.keys().hasAll([
+          'userId',
+          'customerName',
+          'phone',
+          'address',
+          'itemsSummary',
+          'itemCount',
+          'totalAmount',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'userId',
+          'customerName',
+          'phone',
+          'address',
+          'itemsSummary',
+          'itemCount',
+          'totalAmount',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.userId is string && isValidId(data.userId) &&
+        data.customerName is string && data.customerName.size() >= 2 && data.customerName.size() <= 100 &&
+        data.phone is string && data.phone.size() >= 7 && data.phone.size() <= 24 &&
+        data.address is string && data.address.size() >= 5 && data.address.size() <= 300 &&
+        data.itemsSummary is string && data.itemsSummary.size() >= 2 && data.itemsSummary.size() <= 1500 &&
+        data.itemCount is number && data.itemCount >= 1 && data.itemCount <= 500 &&
+        data.totalAmount is number && data.totalAmount >= 0 && data.totalAmount <= 10000000 &&
+        data.status is string && isValidOrderStatus(data.status) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidContactMessage(data) {
+      return data.keys().hasAll([
+          'name',
+          'phone',
+          'email',
+          'message',
+          'status',
+          'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'name',
+          'phone',
+          'email',
+          'message',
+          'status',
+          'createdAt'
+        ]) &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 100 &&
+        data.phone is string && data.phone.size() >= 7 && data.phone.size() <= 24 &&
+        data.email is string && data.email.size() <= 160 &&
+        data.message is string && data.message.size() >= 5 && data.message.size() <= 1200 &&
+        data.status is string && data.status in ['New', 'Read'] &&
+        data.createdAt is timestamp;
+    }
+
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && (isOwner(adminUid) || isAdmin());
+      allow list: if isAdmin();
+      allow create, update, delete: if false;
+    }
+
+    match /medicines/{medicineId} {
+      allow get: if isValidId(medicineId);
+      allow list: if true;
+      allow create: if isAdmin() &&
+        isValidId(medicineId) &&
+        isValidMedicine(incoming()) &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidMedicine(incoming()) &&
+        isAdmin() &&
+        isValidId(medicineId) &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'name',
+          'category',
+          'country',
+          'pricePkr',
+          'stockStatus',
+          'description',
+          'imageUrl',
+          'featured',
+          'cardTone',
+          'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(medicineId);
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isSignedIn() &&
+        isValidId(userId) &&
+        isOwner(userId) &&
+        isValidUserProfile(incoming()) &&
+        incoming().uid == request.auth.uid &&
+        incoming().role == 'customer' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidUserProfile(incoming()) &&
+        isValidId(userId) &&
+        incoming().uid == existing().uid &&
+        incoming().role == existing().role &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() || (
+            isOwner(userId) &&
+            isVerified() &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'fullName',
+              'phone',
+              'address',
+              'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isAdmin() && isValidId(userId);
+    }
+
+    match /orders/{orderId} {
+      allow get: if isValidId(orderId) && isSignedIn() && (
+        existing().userId == request.auth.uid || isAdmin()
+      );
+      allow list: if isSignedIn() && (
+        existing().userId == request.auth.uid || isAdmin()
+      );
+      allow create: if isSignedIn() &&
+        isValidId(orderId) &&
+        isValidOrder(incoming()) &&
+        incoming().userId == request.auth.uid &&
+        incoming().status == 'WhatsApp Sent' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidOrder(incoming()) &&
+        isValidId(orderId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() || (
+            isOwner(existing().userId) &&
+            !(existing().status in ['Completed', 'Cancelled']) &&
+            incoming().status == 'Cancelled' &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'status',
+              'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isAdmin() && isValidId(orderId);
+    }
+
+    match /messages/{messageId} {
+      allow get: if isAdmin() && isValidId(messageId);
+      allow list: if isAdmin();
+      allow create: if isValidId(messageId) &&
+        isValidContactMessage(incoming()) &&
+        incoming().status == 'New' &&
+        incoming().createdAt == request.time;
+      allow update: if isValidContactMessage(incoming()) &&
+        isAdmin() &&
+        isValidId(messageId) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status']);
+      allow delete: if isAdmin() && isValidId(messageId);
+    }
+  }
+}

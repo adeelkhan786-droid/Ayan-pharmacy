@@ -1,0 +1,323 @@
+{
+  "entities": {
+    "Medicine": {
+      "title": "Medicine",
+      "description": "A pharmacy product managed by the store administrator.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Display name of the medicine or healthcare product."
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Tablets",
+            "Capsules",
+            "Syrups",
+            "Injections",
+            "Vitamins",
+            "Supplements",
+            "First Aid",
+            "Personal Care"
+          ],
+          "description": "Store category."
+        },
+        "country": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60,
+          "description": "Country of origin or manufacturer country."
+        },
+        "pricePkr": {
+          "type": "number",
+          "description": "Actual price in Pakistani Rupees set by the admin."
+        },
+        "stockStatus": {
+          "type": "string",
+          "enum": [
+            "In Stock",
+            "Low Stock",
+            "Out of Stock"
+          ],
+          "description": "Actual availability managed by the admin."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 500,
+          "description": "Short product description and usage overview."
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "pattern": "^(/src/assets/images/|https://).+$",
+          "description": "Product image path or HTTPS URL."
+        },
+        "featured": {
+          "type": "boolean",
+          "description": "Whether the product appears in Featured Medicines on the homepage."
+        },
+        "cardTone": {
+          "type": "string",
+          "enum": [
+            "blue",
+            "green",
+            "purple",
+            "pink"
+          ],
+          "description": "Visual card surface theme."
+        },
+        "createdBy": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128,
+          "description": "Admin UID that created the product."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "name",
+        "category",
+        "pricePkr",
+        "stockStatus",
+        "description",
+        "imageUrl",
+        "featured",
+        "cardTone",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private customer account profile containing contact details.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 24
+        },
+        "address": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "customer"
+          ]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "fullName",
+        "email",
+        "phone",
+        "address",
+        "role",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer order recorded when checking out via WhatsApp.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 24
+        },
+        "address": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 300
+        },
+        "itemsSummary": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 1500
+        },
+        "itemCount": {
+          "type": "number"
+        },
+        "totalAmount": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "WhatsApp Sent",
+            "Confirmed",
+            "Completed",
+            "Cancelled"
+          ]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "customerName",
+        "phone",
+        "address",
+        "itemsSummary",
+        "itemCount",
+        "totalAmount",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ContactMessage": {
+      "title": "ContactMessage",
+      "description": "Customer inquiry submitted from the Contact Us page.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 24
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "message": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 1200
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "New",
+            "Read"
+          ]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "name",
+        "phone",
+        "email",
+        "message",
+        "status",
+        "createdAt"
+      ]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted administrator marker document.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 160
+        }
+      },
+      "required": [
+        "uid",
+        "email"
+      ]
+    }
+  },
+  "firestore": {
+    "/medicines/{medicineId}": {
+      "schema": {
+        "$ref": "#/entities/Medicine"
+      },
+      "description": "Public pharmacy catalog managed exclusively by verified admins."
+    },
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Private customer profile isolated to owner and admin."
+    },
+    "/orders/{orderId}": {
+      "schema": {
+        "$ref": "#/entities/Order"
+      },
+      "description": "Customer order history accessible strictly to order owner and admin."
+    },
+    "/messages/{messageId}": {
+      "schema": {
+        "$ref": "#/entities/ContactMessage"
+      },
+      "description": "Contact form inquiries; publicly creatable with strict validation, readable only by admin."
+    },
+    "/admins/{adminUid}": {
+      "schema": {
+        "$ref": "#/entities/AdminRecord"
+      },
+      "description": "Immutable admin allowlist readable by self or admin."
+    }
+  }
+}

@@ -1,0 +1,315 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Outfit", system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --color-brand-blue: #0878e8;
+  --color-brand-dark: #063b75;
+  --color-brand-light: #eaf5ff;
+  --color-brand-green: #16b978;
+  --color-brand-orange: #ff9f43;
+  --color-brand-purple: #8b5cf6;
+  --color-brand-pink: #f472b6;
+  --color-brand-ink: #172b4d;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    color: #172b4d;
+    background-color: #063b75;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@keyframes gradientShift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-10px) rotate(3deg);
+  }
+}
+
+@keyframes floatReverse {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(9px) rotate(-3deg);
+  }
+}
+
+@keyframes whatsappPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(22, 185, 120, 0.55);
+  }
+  70% {
+    box-shadow: 0 0 0 16px rgba(22, 185, 120, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(22, 185, 120, 0);
+  }
+}
+
+.animate-gradient {
+  background-size: 200% 200%;
+  animation: gradientShift 10s ease infinite;
+}
+
+.animate-float-slow {
+  animation: floatSlow 6s ease-in-out infinite;
+}
+
+.animate-float-reverse {
+  animation: floatReverse 7s ease-in-out infinite;
+}
+
+.animate-whatsapp-pulse {
+  animation: whatsappPulse 2.2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+@keyframes cardShine {
+  0% {
+    transform: translateX(-140%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(240%) skewX(-18deg);
+  }
+}
+
+@keyframes shimmerWave {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes stockDotPulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.65);
+    opacity: 0;
+  }
+}
+
+@keyframes medicineCubeTumble {
+  0% {
+    transform: translateY(0px) rotateX(-18deg) rotateY(0deg);
+  }
+  25% {
+    transform: translateY(-6px) rotateX(-24deg) rotateY(90deg);
+  }
+  50% {
+    transform: translateY(0px) rotateX(18deg) rotateY(180deg);
+  }
+  75% {
+    transform: translateY(-6px) rotateX(24deg) rotateY(270deg);
+  }
+  100% {
+    transform: translateY(0px) rotateX(-18deg) rotateY(360deg);
+  }
+}
+
+@keyframes cubeShadowPulse {
+  0%, 50%, 100% {
+    transform: translateX(-50%) scale(1);
+    opacity: 0.34;
+  }
+  25%, 75% {
+    transform: translateX(-50%) scale(0.8);
+    opacity: 0.2;
+  }
+}
+
+.perspective-1000 {
+  perspective: 820px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.rotate-y-180 {
+  transform: rotateY(180deg);
+}
+
+.medicine-cube-card {
+  --cube-size: 108px;
+  width: var(--cube-size);
+  height: var(--cube-size);
+}
+
+@media (min-width: 640px) {
+  .medicine-cube-card {
+    --cube-size: 116px;
+  }
+}
+
+.medicine-cube-modal {
+  --cube-size: 142px;
+  width: var(--cube-size);
+  height: var(--cube-size);
+}
+
+.cube-face-front {
+  transform: rotateY(0deg) translateZ(calc(var(--cube-size) / 2));
+}
+
+.cube-face-right {
+  transform: rotateY(90deg) translateZ(calc(var(--cube-size) / 2));
+}
+
+.cube-face-back {
+  transform: rotateY(180deg) translateZ(calc(var(--cube-size) / 2));
+}
+
+.cube-face-left {
+  transform: rotateY(270deg) translateZ(calc(var(--cube-size) / 2));
+}
+
+.cube-face-top {
+  transform: rotateX(90deg) translateZ(calc(var(--cube-size) / 2));
+}
+
+.cube-face-bottom {
+  transform: rotateX(-90deg) translateZ(calc(var(--cube-size) / 2));
+}
+
+.animate-medicine-cube {
+  animation: medicineCubeTumble 10s linear infinite;
+  will-change: transform;
+}
+
+.animate-cube-shadow {
+  animation: cubeShadowPulse 10s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.group:hover .animate-medicine-cube,
+.group:hover .animate-cube-shadow,
+.medicine-rotate-paused {
+  animation-play-state: paused;
+}
+
+.group:hover .medicine-shine-sweep {
+  animation: cardShine 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.animate-shimmer {
+  background: linear-gradient(90deg, #e8f3ff 25%, #f5faff 50%, #e8f3ff 75%);
+  background-size: 200% 100%;
+  animation: shimmerWave 1.4s ease-in-out infinite;
+}
+
+.animate-stock-ping {
+  animation: stockDotPulse 1.9s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+@keyframes logoBlueGreenLight {
+  0%, 100% {
+    box-shadow:
+      0 0 10px 2px rgba(8, 120, 232, 0.85),
+      0 0 24px 6px rgba(8, 120, 232, 0.6),
+      0 0 42px 10px rgba(0, 175, 169, 0.45);
+  }
+  50% {
+    box-shadow:
+      0 0 12px 3px rgba(22, 185, 120, 0.9),
+      0 0 28px 8px rgba(0, 175, 169, 0.65),
+      0 0 46px 12px rgba(8, 120, 232, 0.45);
+  }
+}
+
+@keyframes logoLightBurst {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.95;
+  }
+  100% {
+    transform: scale(1.65);
+    opacity: 0;
+  }
+}
+
+.animate-logo-glow {
+  animation: logoBlueGreenLight 1.8s ease-in-out infinite;
+}
+
+.animate-logo-burst {
+  animation: logoLightBurst 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.nav-underline {
+  position: relative;
+}
+
+.nav-underline::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -4px;
+  width: 100%;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #0878e8, #16b978);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.nav-underline:hover::after,
+.nav-underline[data-active="true"]::after {
+  transform: scaleX(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-gradient,
+  .animate-float-slow,
+  .animate-float-reverse,
+  .animate-whatsapp-pulse,
+  .animate-shimmer,
+  .animate-stock-ping,
+  .animate-medicine-cube,
+  .animate-cube-shadow,
+  .animate-logo-glow,
+  .animate-logo-burst,
+  .group:hover .medicine-shine-sweep {
+    animation: none;
+  }
+}
